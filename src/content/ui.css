@@ -1,0 +1,448 @@
+/**
+ * 插件放进 WhatsApp 页面里的样式。全部限定在 .mwa-* 类名下，绝不覆盖 WhatsApp 原有的类。
+ *
+ * 设计规范（doc/02「界面设计规范」、doc/03 D-27）：页面里的东西照 WhatsApp 网页版自己的
+ * 设计系统 WDS 来——颜色直接引用它页面上的 WDS 变量，所以 WhatsApp 切深色/浅色，我们跟着切；
+ * 括号里的兜底值是 2026-12-11 在 web.whatsapp.com 上读到的浅色值，WhatsApp 哪天改了变量名，
+ * 我们退回这套值，样子不至于乱。字体跟 WhatsApp 页面走（inherit）。
+ * 点击区域照 WCAG 2.2（≥ 24×24 px）；动效照 Material 3 的标准曲线，并尊重「减少动态效果」。
+ *
+ * 令牌只在下面这一块里定义，组件只读 var(--mwa-*)（test/guards.test.mjs 会查）。
+ * 令牌挂在我们自己的元素上，不挂 :root，不往 WhatsApp 的页面里加全局变量。
+ *
+ * 设计基调（2026-08-05 项目主人定）：界面上只有小图标，零文字说明；译文放气泡内部、用颜色区分。
+ * 例外只有三种，都是用户需要知道的时候才出现：失败原因（红字+按钮）、第一次用的提示卡、
+ * 「页面可能改版了」的提醒卡（doc/03 D-26）。
+ */
+
+/* ---------- 令牌 ---------- */
+
+/*
+ * 颜色分两类引用 WDS：
+ * - 跟主题走的「语义」变量（正文、次要文字、浮层底、分隔线、错误、警告、实心按钮的绿）：
+ *   --WDS-content-*、--WDS-surface-*、--WDS-lines-*、--WDS-secondary-*、--WDS-content-action-emphasized，
+ *   WhatsApp 普通版和商业版都一样。
+ * - 绿色「色板」变量（--WDS-green-*）：译文、「译」钮的绿。不用 --WDS-accent*：
+ *   2026-12-11 在真的 WhatsApp Business（深色）上读到，商业版的 accent 是白色（body 上有 smb-colors），
+ *   用它译文就成了白字，和原文分不出来。浅色 / 深色由 WhatsApp 自己的 body.dark 切换。
+ */
+.mwa-tr,
+.mwa-bar,
+.mwa-fab,
+.mwa-card {
+  --mwa-green-rgb: var(--WDS-green-500-RGB, 29, 170, 97); /* WDS green-500 #1DAA61：圆点、浅底 */
+  --mwa-green: var(--WDS-green-500, #1daa61);
+  --mwa-green-text: var(--WDS-green-700, #15603e); /* 译文和「译」字：白底 7.6:1、绿气泡 6.8:1 */
+  --mwa-action: var(--WDS-content-action-emphasized, #1b8755); /* 实心按钮底：白字 4.5:1 */
+  --mwa-on-action: #ffffff;
+  --mwa-text: var(--WDS-content-default, #0a0a0a);
+  --mwa-text-2: var(--WDS-content-deemphasized, rgba(0, 0, 0, 0.6));
+  --mwa-icon: var(--WDS-content-deemphasized, rgba(0, 0, 0, 0.6)); /* WhatsApp 自己的图标颜色（附件、表情、语音） */
+  --mwa-ink-rgb: var(--WDS-content-default-RGB, 10, 10, 10); /* 状态层叠在正文色上 */
+  --mwa-surface: var(--WDS-surface-elevated-default, #ffffff);
+  --mwa-line: var(--WDS-lines-outline-deemphasized, rgba(0, 0, 0, 0.2));
+  --mwa-negative: var(--WDS-secondary-negative-emphasized, #b80531);
+  --mwa-warning: var(--WDS-secondary-warning, #ffb938);
+
+  --mwa-chip: rgba(var(--mwa-green-rgb), 0.14); /* 「译」钮的浅底：气泡白底、绿底上都看得见 */
+  --mwa-dash: rgba(var(--mwa-green-rgb), 0.35); /* 译文上面那条虚线 */
+  --mwa-state-hover: 0.08; /* Material 3 状态层 */
+  --mwa-state-pressed: 0.12;
+  --mwa-hover-bg: rgba(var(--mwa-ink-rgb), var(--mwa-state-hover)); /* 图标按钮鼠标移上去的圆形底色 */
+  --mwa-pressed-bg: rgba(var(--mwa-ink-rgb), var(--mwa-state-pressed));
+  --mwa-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15); /* Material 3 第 3 级 */
+
+  --mwa-font-tr: 13px; /* 比 WhatsApp 的消息字小一档：一眼分得出哪句是译文 */
+  --mwa-font-small: 12px;
+  --mwa-font-card: 13px;
+  --mwa-font-card-title: 14px;
+  --mwa-weight-strong: 600;
+  --mwa-line-height: 1.5;
+
+  --mwa-radius-full: 999px;
+  --mwa-radius-card: 12px; /* Material 3 medium：浮层卡片 */
+  --mwa-bubble-btn: 28px; /* 气泡右下角翻译图标能点的范围（WCAG 2.2 ≥ 24） */
+  --mwa-bubble-icon: 18px; /* 气泡里的图标，比 WhatsApp 输入栏的图标小一档 */
+  --mwa-fab: 40px; /* 输入栏里的按钮：和 WhatsApp 自己的附件、表情、语音按钮一样大（实测 40×40） */
+  --mwa-fab-icon: 24px; /* 同上，WhatsApp 的图标是 24 */
+  --mwa-btn: 28px; /* 卡片里的按钮高 */
+
+  --mwa-ease: cubic-bezier(0.2, 0, 0, 1); /* Material 3 standard */
+  --mwa-ease-out: cubic-bezier(0.05, 0.7, 0.1, 1); /* Material 3 emphasized decelerate */
+  --mwa-fast: 150ms;
+  --mwa-medium: 250ms;
+
+  font-family: inherit;
+}
+
+/* WhatsApp 的深色模式（它自己在 body 上加 dark）：绿色换亮一档；语义变量 WhatsApp 已经换好了，
+   这里只给没有 WDS 变量的老版本兜底 */
+body.dark .mwa-tr,
+body.dark .mwa-bar,
+body.dark .mwa-fab,
+body.dark .mwa-card {
+  --mwa-green-rgb: var(--WDS-green-450-RGB, 33, 192, 99); /* #21C063 */
+  --mwa-green: var(--WDS-green-450, #21c063);
+  --mwa-green-text: var(--WDS-green-300, #71eb85); /* 深色两种气泡上对比 6.5:1 以上；#21C063 在深绿气泡上只有 4.1:1 */
+  --mwa-action: var(--WDS-content-action-emphasized, #21c063);
+  --mwa-on-action: #0a0a0a; /* 绿底黑字 8:1，和 WhatsApp 深色一致 */
+  --mwa-text: var(--WDS-content-default, #fafafa);
+  --mwa-text-2: var(--WDS-content-deemphasized, rgba(255, 255, 255, 0.6));
+  --mwa-icon: var(--WDS-content-deemphasized, rgba(255, 255, 255, 0.6));
+  --mwa-ink-rgb: var(--WDS-content-default-RGB, 250, 250, 250);
+  --mwa-surface: var(--WDS-surface-elevated-default, #1d1f1f);
+  --mwa-line: var(--WDS-lines-outline-deemphasized, rgba(255, 255, 255, 0.1));
+  --mwa-negative: var(--WDS-secondary-negative-emphasized, #fa99a4);
+  --mwa-warning: var(--WDS-secondary-warning, #ffd279);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mwa-tr,
+  .mwa-bar,
+  .mwa-fab,
+  .mwa-card {
+    --mwa-fast: 0ms;
+    --mwa-medium: 0ms;
+  }
+}
+
+/* ---------- 气泡内：译文 ---------- */
+
+.mwa-tr {
+  clear: both; /* 排在气泡里浮动的时间下面（有的版本时间是浮动的） */
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--mwa-dash);
+  color: var(--mwa-green-text);
+  font-size: var(--mwa-font-tr);
+  line-height: var(--mwa-line-height);
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+
+/* ---------- 气泡右下角：翻译图标（D-31） ---------- */
+
+.mwa-tr.mwa-click {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--mwa-bubble-btn);
+  height: var(--mwa-bubble-btn);
+  margin: 2px 0 0 auto; /* 靠右：气泡右下角，时间下面 */
+  padding: 0;
+  border: 0;
+  border-radius: var(--mwa-radius-full);
+  background: transparent;
+  color: var(--mwa-icon);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--mwa-fast) var(--mwa-ease), color var(--mwa-fast) var(--mwa-ease);
+}
+
+.mwa-tr.mwa-click svg {
+  width: var(--mwa-bubble-icon);
+  height: var(--mwa-bubble-icon);
+}
+
+.mwa-tr.mwa-click:hover {
+  background: var(--mwa-hover-bg);
+  color: var(--mwa-green-text);
+}
+
+.mwa-tr.mwa-click:active {
+  background: var(--mwa-pressed-bg);
+}
+
+/* ---------- 状态：翻译中（三个跳动的点） ---------- */
+
+.mwa-tr.mwa-loading {
+  display: flex;
+  justify-content: flex-end;
+  gap: 3px;
+  align-items: center;
+  height: var(--mwa-bubble-btn);
+  margin-top: 2px;
+  padding-top: 0;
+  border-top: none;
+}
+
+.mwa-tr.mwa-loading i {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--mwa-radius-full);
+  background: var(--mwa-green);
+  opacity: 0.35;
+  animation: mwa-dot 1s infinite var(--mwa-ease);
+}
+
+.mwa-tr.mwa-loading i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.mwa-tr.mwa-loading i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes mwa-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+/* ---------- 状态：失败（原因 + 按钮） ---------- */
+
+.mwa-tr.mwa-error {
+  border-top-color: var(--mwa-line);
+  color: var(--mwa-negative);
+  font-size: var(--mwa-font-small);
+}
+
+/* 不是失败、只是要用户先做一步（长消息先展开）：同样一行字加按钮，用次要文字色 */
+.mwa-tr.mwa-note {
+  border-top-color: var(--mwa-line);
+  color: var(--mwa-text-2);
+  font-size: var(--mwa-font-small);
+}
+
+/* 跟在失败原因后面的小按钮：去设置 / 去充值 / 重试 / 刷新页面（Material 3 描边小按钮） */
+.mwa-act {
+  position: relative;
+  display: inline-block;
+  margin: 4px 8px 0 0;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: var(--mwa-radius-full);
+  font-size: var(--mwa-font-small);
+  line-height: 18px;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.mwa-act::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--mwa-fast) var(--mwa-ease);
+}
+
+.mwa-act:hover::after {
+  opacity: var(--mwa-state-hover);
+}
+
+.mwa-act:active::after {
+  opacity: var(--mwa-state-pressed);
+}
+
+/* ---------- 输入栏里的翻译按钮（D-31）：和 WhatsApp 自己的图标按钮一个样 ---------- */
+
+.mwa-fab {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--mwa-fab);
+  height: var(--mwa-fab);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--mwa-radius-full);
+  background: transparent;
+  color: var(--mwa-icon);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color var(--mwa-fast) var(--mwa-ease), color var(--mwa-fast) var(--mwa-ease);
+}
+
+.mwa-fab svg {
+  width: var(--mwa-fab-icon);
+  height: var(--mwa-fab-icon);
+}
+
+.mwa-fab:hover {
+  background: var(--mwa-hover-bg);
+}
+
+.mwa-fab:active {
+  background: var(--mwa-pressed-bg);
+}
+
+.mwa-fab:focus-visible {
+  outline: 2px solid var(--mwa-action);
+  outline-offset: 2px;
+}
+
+/* 翻好了：图标变成「撤销」，用绿色提示「现在点是还原」 */
+.mwa-fab.mwa-undo {
+  color: var(--mwa-green-text);
+}
+
+/* 翻译中：图标换成一个转圈 */
+.mwa-fab.mwa-busy {
+  cursor: default;
+}
+
+.mwa-fab.mwa-busy::after {
+  content: '';
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--mwa-chip);
+  border-top-color: var(--mwa-green);
+  border-radius: var(--mwa-radius-full);
+  animation: mwa-spin 0.8s linear infinite;
+}
+
+@keyframes mwa-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mwa-fab.mwa-err {
+  color: var(--mwa-negative);
+}
+
+/* 认不出输入栏时的老位置：输入栏上方右侧 */
+.mwa-fab.mwa-floating {
+  display: flex;
+  margin: 4px 12px 0 auto;
+}
+
+/* 输入栏上方那一行字（只有失败时才有）：原因 + 按钮 */
+.mwa-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px 0;
+  padding: 4px 16px 0;
+  background: transparent;
+}
+
+.mwa-hint {
+  min-width: 0;
+  margin-right: 8px;
+  color: var(--mwa-negative);
+  font-size: var(--mwa-font-small);
+  line-height: 20px;
+  user-select: none;
+}
+
+/* ---------- 浮动卡片：新手提示 / 页面可能改版了（Material 3 浮层卡片） ---------- */
+
+.mwa-card {
+  position: fixed;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  padding: 16px 16px 12px;
+  border-radius: var(--mwa-radius-card);
+  background: var(--mwa-surface);
+  color: var(--mwa-text);
+  box-shadow: var(--mwa-shadow);
+  font-size: var(--mwa-font-card);
+  line-height: 1.6;
+  animation: mwa-pop var(--mwa-medium) var(--mwa-ease-out);
+}
+
+@keyframes mwa-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mwa-card.mwa-corner {
+  right: 20px;
+  bottom: 20px;
+  border-left: 4px solid var(--mwa-warning);
+}
+
+/* 指向输入框小钮的小三角 */
+.mwa-card.mwa-arrow::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.mwa-card-title {
+  margin-bottom: 8px;
+  font-size: var(--mwa-font-card-title);
+  font-weight: var(--mwa-weight-strong);
+}
+
+.mwa-card-line {
+  margin: 0 0 4px;
+  color: var(--mwa-text-2);
+}
+
+.mwa-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* 卡片里的按钮：WhatsApp 的胶囊形；实心 = 主要动作，描边 = 其余 */
+.mwa-card-btn {
+  position: relative;
+  height: var(--mwa-btn);
+  padding: 0 12px;
+  border: 1px solid var(--mwa-line);
+  border-radius: var(--mwa-radius-full);
+  background: transparent;
+  color: var(--mwa-action);
+  font-family: inherit;
+  font-size: var(--mwa-font-small);
+  font-weight: var(--mwa-weight-strong);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.mwa-card-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--mwa-fast) var(--mwa-ease);
+}
+
+.mwa-card-btn:hover::after {
+  opacity: var(--mwa-state-hover);
+}
+
+.mwa-card-btn:active::after {
+  opacity: var(--mwa-state-pressed);
+}
+
+.mwa-card-btn.mwa-primary {
+  border-color: var(--mwa-action);
+  background: var(--mwa-action);
+  color: var(--mwa-on-action);
+}

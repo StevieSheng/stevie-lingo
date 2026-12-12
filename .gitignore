@@ -1,0 +1,3 @@
+.DS_Store
+# the public repository (stevie-lingo), printed by tools/publish.mjs
+.public/

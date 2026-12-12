@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Stevie同你讲",
+  "short_name": "Stevie同你讲",
+  "description": "WhatsApp 网页版翻译助手：客户消息一点出中文，你的回复一键换成客户语言。只读页面、只填输入框，绝不替你发送。用你自己的 AI Key。",
+  "version": "0.3.1",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyGzc62YvGGWim28TCRJx1jjHM9E12puWyRcg1Xb05fPvL4LRpJsqwfZgwl15W1nfBD95aKJBd3fLMVkRjIe4pzJ2Por7uGKjars56h/OP/zo5tAj5c6tAVnktI9lphiuxBAhzmebDc7ew8XWTA4/fcEB2CSr2HLxA3w9rRsvnvxuSnKcu9b+GusmzaeNFkTuSn0hTFQcjdZ9Ho0lj8mWBXr+k5DbRlQBLl2eHLu+Eo65NeiD8RjFXHEVmIaOLkd7RLbi0zW4NPSY/bFG2iJa8nK2PsHxu8Ekff6sTIrx7aPz4Sgm/AWwmmIffZmgXvpN9X5DQgP2Zd7Nf0H+SmMPEwIDAQAB",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.deepseek.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "src/ui/icons.js",
+        "src/content/selectors.js",
+        "src/content/util.js",
+        "src/content/incoming.js",
+        "src/content/composer.js",
+        "src/content/notice.js",
+        "src/content/index.js"
+      ],
+      "css": [
+        "src/content/ui.css"
+      ],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
+    }
+  ],
+  "options_page": "src/options/options.html",
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "Stevie同你讲",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "minimum_chrome_version": "102"
+}

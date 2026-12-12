@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../ui/tokens.css" />
+    <link rel="stylesheet" href="../ui/components.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <!-- Laid out after the competitor's popup (Chat Translator for WA): switch, the two
+         languages (one row each), click / auto. Components are Material 3 (doc/02 界面设计规范). -->
+    <header class="appbar">
+      <img src="../../icons/icon48.png" alt="" width="28" height="28" />
+      <h1>Stevie同你讲</h1>
+      <button type="button" class="icon-btn" id="open" title="设置" aria-label="设置"></button>
+    </header>
+
+    <div class="banner hide" id="banner" role="alert">
+      <span class="banner-icon" id="bannerIcon"></span>
+      <span class="banner-text" id="bannerText"></span>
+      <button type="button" class="small tonal" id="bannerAction"></button>
+    </div>
+
+    <label class="switch-row">
+      <span>翻译开关</span>
+      <input type="checkbox" class="toggle" id="enabled" />
+    </label>
+
+    <div class="langs">
+      <div class="field">
+        <label for="nativeLang">我的语言</label>
+        <div class="select"><select id="nativeLang"></select></div>
+      </div>
+      <div class="field">
+        <label for="targetLang">对方语言</label>
+        <div class="select"><select id="targetLang"></select></div>
+      </div>
+    </div>
+
+    <div class="segmented" role="radiogroup" aria-label="消息怎么翻">
+      <button type="button" role="radio" id="modeClick" aria-checked="true">点击翻译</button>
+      <button type="button" role="radio" id="modeAuto" aria-checked="false">自动翻译</button>
+    </div>
+
+    <button type="button" class="wide hide" id="openWa">打开 WhatsApp 网页版</button>
+
+    <p class="status" id="status"></p>
+
+    <script src="../ui/icons.js"></script>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

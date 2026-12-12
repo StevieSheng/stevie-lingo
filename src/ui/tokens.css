@@ -1,0 +1,140 @@
+/**
+ * 设计令牌：插件自己的页面（设置页、弹窗）只读这里的值。
+ * 组件样式（components.css）和页面样式里不许直接写颜色、字号、圆角、阴影、动效时长，
+ * test/guards.test.mjs 会查。规范全文和「照抄谁」见 doc/02「界面设计规范」、doc/03 D-27。
+ *
+ * 每个数从哪来：
+ * [C] Chrome 158 自己的设置页 / 扩展页，2026-12-11 用真 Chrome 量的（Chrome 的界面就是
+ *     Google Material 3 的实现）：按钮高 36、全圆角；开关 26×16、圆点 12；输入框和下拉框高 36、
+ *     圆角 8、1px 描边；卡片圆角 8、一级阴影；悬停 8%、按下 12% 的状态层。
+ * [M] Google Material 3（m3.material.io）：字号阶梯、颜色角色的分工、动效曲线和时长。
+ * [W] WhatsApp 网页版自己的设计系统 WDS，2026-12-11 在 web.whatsapp.com 上读的变量值：
+ *     所有颜色。插件是给 WhatsApp 用的，颜色跟它走；放进 Material 3 的颜色角色里用。
+ * [A] WCAG 2.2 AA：正文对比度 ≥ 4.5:1，点击区域 ≥ 24×24 px。
+ * [S] 常用的中文网页排版约定：4px 栅格，中文正文行高约 1.6。
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---------- 颜色：Material 3 的角色 ← WhatsApp WDS 的值 [M][W] ---------- */
+  --md-primary: #1b8755; /* WDS content-action-emphasized（green-600）；白字对比 4.5:1 [A] */
+  --md-on-primary: #ffffff; /* WDS content-on-accent */
+  --md-primary-container: #d9fdd3; /* WDS accent-deemphasized（green-100，就是发出去的气泡那种绿） */
+  --md-on-primary-container: #15603e; /* WDS accent-emphasized（green-700） */
+  --md-accent: #1daa61; /* WDS accent（green-500）：圆点、图标用，不当文字色 */
+  --md-surface: #ffffff; /* WDS surface-default：卡片 */
+  --md-surface-container: #f7f5f3; /* WDS surface-emphasized：卡片下面的底 */
+  --md-surface-container-high: #efedeb; /* 同一暖灰再深一档：悬停的行、代码底 */
+  --md-on-surface: #0a0a0a; /* WDS content-default */
+  --md-on-surface-variant: #5c5c5c; /* WDS content-deemphasized（60% 黑）在白底上的实色，对比 6.6:1 */
+  --md-outline: #959393; /* WDS lines-outline-default：输入框、描边按钮 */
+  --md-outline-variant: #e3e3e3; /* WDS lines-divider（10% 黑）在白底上的实色：卡片边、分隔线 */
+  --md-error: #b80531; /* WDS secondary-negative-emphasized（red-500） */
+  --md-on-error: #ffffff;
+  --md-error-container: #fde8eb; /* WDS secondary-negative-deemphasized（red-75） */
+  --md-on-error-container: #6b0a22; /* WDS red-500 再深一档，在 red-75 上对比 9:1 [A] */
+  --md-warning-container: #fff7e5; /* WDS secondary-warning-deemphasized（yellow-75） */
+  --md-on-warning-container: #5c3f12; /* WDS yellow-500 加深到对比 ≥ 4.5:1 [A] */
+  --md-inverse-surface: #242626; /* WDS surface-inverse：提示条 */
+  --md-inverse-on-surface: #fafafa;
+  --md-focus: var(--md-primary); /* Chrome：--cr-focus-outline-color = 主色 [C] */
+  --md-shadow: 0, 0, 0; /* 阴影颜色（RGB），透明度在下面的层级里 */
+
+  /* ---------- 状态层 [C][M] ---------- */
+  --md-state-hover: 0.08; /* Chrome --cr-hover-background-color 8% */
+  --md-state-focus: 0.1; /* M3 */
+  --md-state-pressed: 0.12; /* M3 原文 10%；这里取 Chrome 设置页的 --cr-active-background-color 12% */
+
+  /* ---------- 字 [C][M][S] ---------- */
+  --md-font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; /* Chrome 设置页：system-ui + 本地中文字体 */
+  --md-font-mono: ui-monospace, Menlo, Consolas, monospace;
+  /* Material 3 字号阶梯；中文行高照 [S] 放宽到约 1.6。
+     标题字重 M3 原文是 500；微软雅黑没有 500 这一档（会显示成常规体），标题用 600，
+     Windows 上显示为粗体、Mac 苹方显示为中粗。按钮文字保持 M3 的 500（Chrome 按钮同款）。 */
+  --md-title-large: 400 22px/28px var(--md-font);
+  --md-title-medium: 600 16px/24px var(--md-font);
+  --md-title-small: 600 14px/20px var(--md-font);
+  --md-body-large: 400 16px/26px var(--md-font);
+  --md-body-medium: 400 14px/22px var(--md-font);
+  --md-body-small: 400 12px/18px var(--md-font);
+  --md-label-large: 500 14px/20px var(--md-font);
+  --md-label-medium: 500 12px/16px var(--md-font);
+  --md-weight-strong: 600;
+  --md-code-size: 0.92em; /* 等宽字体看起来偏大，缩一点和正文齐平 */
+
+  /* ---------- 形状 [C][M] ---------- */
+  --md-shape-xs: 4px; /* M3 extra-small */
+  --md-shape-sm: 8px; /* Chrome 卡片、输入框、下拉框 = M3 small */
+  --md-shape-md: 12px; /* M3 medium：浮层卡片 */
+  --md-shape-lg: 16px; /* M3 large：大块提示 */
+  --md-shape-full: 999px; /* Chrome 按钮、开关：全圆角 */
+
+  /* ---------- 间距：4px 栅格 [S] ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px; /* Chrome --cr-section-padding */
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+
+  /* ---------- 控件尺寸 [C][A] ---------- */
+  --ctl-height: 36px; /* Chrome --cr-button-height，输入框同高 */
+  --ctl-height-sm: 28px; /* 小按钮（结果行里的「去充值」这种） */
+  --toggle-width: 26px; /* Chrome cr-toggle */
+  --toggle-height: 16px;
+  --toggle-knob: 12px;
+  --target-min: 24px; /* WCAG 2.2 目标尺寸下限 */
+  --icon-btn: 40px; /* M3 standard icon button */
+  --icon-size: 24px; /* M3 图标 */
+  --icon-size-sm: 20px; /* 下拉框箭头、提示条图标 */
+  --page-max: 720px;
+
+  /* ---------- 阴影：Material 3 层级（Chrome --cr-card-shadow 同款） [C][M] ---------- */
+  --md-elevation-1: 0 1px 2px 0 rgba(var(--md-shadow), 0.3), 0 1px 3px 1px rgba(var(--md-shadow), 0.15);
+  --md-elevation-2: 0 1px 2px 0 rgba(var(--md-shadow), 0.3), 0 2px 6px 2px rgba(var(--md-shadow), 0.15);
+  --md-elevation-3: 0 1px 3px 0 rgba(var(--md-shadow), 0.3), 0 4px 8px 3px rgba(var(--md-shadow), 0.15);
+
+  /* ---------- 动效 [M] ---------- */
+  --md-ease: cubic-bezier(0.2, 0, 0, 1); /* standard */
+  --md-ease-out: cubic-bezier(0.05, 0.7, 0.1, 1); /* emphasized decelerate：进场 */
+  --md-duration-short: 150ms;
+  --md-duration-medium: 250ms;
+}
+
+/* 深色：同一套角色换成 WDS 的深色值 [W] */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --md-primary: #21c063; /* WDS content-action-emphasized（深色） */
+    --md-on-primary: #0a0a0a; /* WDS content-on-accent（深色）：绿底黑字，对比 8:1 */
+    --md-primary-container: #103529; /* WDS accent-deemphasized（深色） */
+    --md-on-primary-container: #d9fdd3; /* WDS accent-emphasized（深色） */
+    --md-accent: #21c063;
+    --md-surface: #1d1f1f; /* WDS surface-elevated-default（深色） */
+    --md-surface-container: #161717; /* WDS surface-default（深色） */
+    --md-surface-container-high: #242626; /* WDS surface-elevated-emphasized（深色） */
+    --md-on-surface: #fafafa; /* WDS content-default（深色） */
+    --md-on-surface-variant: #a5a6a6; /* 60% 白在深底上的实色 */
+    --md-outline: #757778; /* WDS lines-outline-default（深色） */
+    --md-outline-variant: #343535; /* 10% 白在深底上的实色 */
+    --md-error: #fa99a4; /* WDS secondary-negative-emphasized（深色） */
+    --md-on-error: #0a0a0a;
+    --md-error-container: #321622; /* WDS secondary-negative-deemphasized（深色） */
+    --md-on-error-container: #fa99a4;
+    --md-warning-container: #362c1f; /* WDS secondary-warning-deemphasized（深色） */
+    --md-on-warning-container: #ffd279; /* WDS secondary-warning（深色） */
+    --md-inverse-surface: #eeeeee;
+    --md-inverse-on-surface: #0a0a0a;
+    --md-shadow: 0, 0, 0;
+  }
+}
+
+/* 尊重「减少动态效果」的系统设置 [S] */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --md-duration-short: 0ms;
+    --md-duration-medium: 0ms;
+  }
+}

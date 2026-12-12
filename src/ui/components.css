@@ -1,0 +1,493 @@
+/**
+ * 设置页和弹窗共用的组件样式。只读 tokens.css 里的令牌，不写任何颜色、字号、圆角、阴影的数值
+ * （test/guards.test.mjs 会查）。组件的样子照 Chrome 自己的设置页 / Material 3，见 doc/02「界面设计规范」。
+ *
+ * 按钮四种，照 Material 3 的分工：
+ *   button            实心（filled）：一屏只放一个最重要的动作，例如「保存并测试」
+ *   button.ghost      描边（outlined）：次要动作，例如「修改」「取消」
+ *   button.ghost.danger  描边 + 错误色：会删东西的，例如「删除」
+ *   button.danger-fill   实心 + 错误色：二次确认里的「确定删除」
+ *   button.tonal      浅色实底（tonal）：在彩色底上用的次要按钮
+ * 开关照 Chrome 的 cr-toggle：26×16 的轨道，12 的圆点。
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--md-surface-container);
+  color: var(--md-on-surface);
+  font: var(--md-body-medium);
+}
+
+a {
+  color: var(--md-primary);
+  text-underline-offset: 2px;
+}
+
+code {
+  padding: 1px var(--sp-1);
+  border-radius: var(--md-shape-xs);
+  background: var(--md-surface-container-high);
+  font-family: var(--md-font-mono);
+  font-size: var(--md-code-size);
+}
+
+kbd {
+  padding: 0 var(--sp-1);
+  border: 1px solid var(--md-outline-variant);
+  border-bottom-width: 2px;
+  border-radius: var(--md-shape-xs);
+  background: var(--md-surface);
+  font-family: var(--md-font-mono);
+  font-size: var(--md-code-size);
+}
+
+.hide {
+  display: none !important;
+}
+
+/* ---------- 按钮 [C] 高 36、全圆角、左右 16；[M] 状态层 ---------- */
+
+button {
+  --btn-bg: var(--md-primary);
+  --btn-fg: var(--md-on-primary);
+  --btn-border: transparent;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: var(--ctl-height);
+  min-width: var(--target-min);
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--md-shape-full);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: var(--md-label-large);
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  transition: box-shadow var(--md-duration-short) var(--md-ease);
+}
+
+/* 状态层：在按钮自己的文字色上叠 8% / 12%（Material 3 的做法，Chrome 同款） */
+button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--md-duration-short) var(--md-ease);
+  pointer-events: none;
+}
+
+button:hover::after {
+  opacity: var(--md-state-hover);
+}
+
+button:active::after {
+  opacity: var(--md-state-pressed);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--md-focus);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.38; /* Material 3 disabled */
+  cursor: default;
+}
+
+button:disabled::after {
+  opacity: 0;
+}
+
+button.ghost {
+  --btn-bg: transparent;
+  --btn-fg: var(--md-primary);
+  --btn-border: var(--md-outline);
+}
+
+button.ghost.danger {
+  --btn-fg: var(--md-error);
+}
+
+button.danger-fill {
+  --btn-bg: var(--md-error);
+  --btn-fg: var(--md-on-error);
+}
+
+button.tonal {
+  --btn-bg: var(--md-primary-container);
+  --btn-fg: var(--md-on-primary-container);
+}
+
+button.small {
+  height: var(--ctl-height-sm);
+  padding: 0 var(--sp-3);
+  font: var(--md-label-medium);
+}
+
+/* ---------- 输入框、下拉框 [C] 高 36、圆角 8、1px 描边 ---------- */
+
+input[type='text'],
+input[type='password'],
+select {
+  width: 100%;
+  height: var(--ctl-height);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-shape-sm);
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  font: var(--md-body-medium);
+  transition: border-color var(--md-duration-short) var(--md-ease);
+}
+
+input[type='text']:focus,
+input[type='password']:focus,
+select:focus {
+  outline: 2px solid var(--md-focus);
+  outline-offset: -1px;
+  border-color: var(--md-focus);
+}
+
+input::placeholder {
+  color: var(--md-on-surface-variant);
+}
+
+input.mono {
+  font-family: var(--md-font-mono);
+}
+
+/* ---------- 开关 [C] Chrome cr-toggle：轨道 26×16，圆点 12 ---------- */
+
+input[type='checkbox'].toggle {
+  appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--toggle-width);
+  height: var(--toggle-height);
+  margin: 0;
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-shape-full);
+  background: var(--md-surface-container-high);
+  cursor: pointer;
+  transition: background-color var(--md-duration-short) var(--md-ease), border-color var(--md-duration-short) var(--md-ease);
+}
+
+input[type='checkbox'].toggle::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 1px;
+  width: var(--toggle-knob);
+  height: var(--toggle-knob);
+  border-radius: var(--md-shape-full);
+  background: var(--md-outline);
+  transform: translateY(-50%);
+  transition: transform var(--md-duration-short) var(--md-ease), background-color var(--md-duration-short) var(--md-ease);
+}
+
+input[type='checkbox'].toggle:checked {
+  border-color: var(--md-primary);
+  background: var(--md-primary);
+}
+
+input[type='checkbox'].toggle:checked::before {
+  background: var(--md-on-primary);
+  transform: translate(calc(var(--toggle-width) - var(--toggle-knob) - 4px), -50%);
+}
+
+input[type='checkbox'].toggle:focus-visible {
+  outline: 2px solid var(--md-focus);
+  outline-offset: 2px;
+}
+
+/* ---------- 单选 ---------- */
+
+input[type='radio'] {
+  accent-color: var(--md-primary);
+}
+
+/* ---------- 卡片 [C] 圆角 8，白底，细边 ---------- */
+
+.card {
+  margin-bottom: var(--sp-4);
+  padding: var(--sp-5);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-sm);
+  background: var(--md-surface);
+}
+
+.card h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-3);
+  font: var(--md-title-medium);
+}
+
+/* ---------- 小标签 / 状态胶囊 ---------- */
+
+.tag,
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  border-radius: var(--md-shape-full);
+  font: var(--md-label-medium);
+  white-space: nowrap;
+}
+
+.tag {
+  padding: 2px var(--sp-2);
+  background: var(--md-warning-container);
+  color: var(--md-on-warning-container);
+}
+
+.tag.soft {
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+}
+
+.pill {
+  padding: var(--sp-1) var(--sp-3);
+  font: var(--md-label-large);
+}
+
+.pill.ok {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.pill.warn {
+  background: var(--md-warning-container);
+  color: var(--md-on-warning-container);
+}
+
+.pill.err {
+  background: var(--md-error-container);
+  color: var(--md-on-error-container);
+}
+
+/* ---------- 结果框：测试连接、读取模型之后的那一行 ---------- */
+
+.result {
+  margin-top: var(--sp-3);
+}
+
+.result:empty {
+  display: none;
+}
+
+.result .box {
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--md-shape-sm);
+  font: var(--md-body-medium);
+}
+
+.result .ok {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.result .err {
+  background: var(--md-error-container);
+  color: var(--md-on-error-container);
+}
+
+.result .busy {
+  color: var(--md-on-surface-variant);
+}
+
+.result .busy::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: var(--sp-2);
+  vertical-align: -1px;
+  border: 2px solid var(--md-outline-variant);
+  border-top-color: var(--md-primary);
+  border-radius: var(--md-shape-full);
+  animation: md-spin 0.8s linear infinite;
+}
+
+.result .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.result .acts a.btn {
+  display: inline-flex;
+  align-items: center;
+  height: var(--ctl-height-sm);
+  padding: 0 var(--sp-3);
+  border: 1px solid currentColor;
+  border-radius: var(--md-shape-full);
+  color: inherit;
+  font: var(--md-label-medium);
+  text-decoration: none;
+}
+
+.result .acts button {
+  --btn-bg: transparent;
+  --btn-fg: currentColor;
+  --btn-border: currentColor;
+  height: var(--ctl-height-sm);
+  padding: 0 var(--sp-3);
+  font: var(--md-label-medium);
+}
+
+@keyframes md-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- 提示条（toast）：Material 3 snackbar，反色底 ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--sp-6);
+  max-width: calc(100vw - var(--sp-8));
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--md-shape-xs);
+  background: var(--md-inverse-surface);
+  color: var(--md-inverse-on-surface);
+  font: var(--md-body-medium);
+  box-shadow: var(--md-elevation-3);
+  opacity: 0;
+  transform: translate(-50%, var(--sp-4));
+  pointer-events: none;
+  transition: opacity var(--md-duration-medium) var(--md-ease-out), transform var(--md-duration-medium) var(--md-ease-out);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result .busy::before {
+    animation: none;
+  }
+}
+
+/* ---------- 图标按钮 [M] standard icon button：40×40，图标 24 ---------- */
+
+button.icon-btn {
+  --btn-bg: transparent;
+  --btn-fg: var(--md-on-surface-variant);
+  width: var(--icon-btn);
+  min-width: var(--icon-btn);
+  height: var(--icon-btn);
+  padding: 0;
+}
+
+button.icon-btn svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+button.wide {
+  width: 100%;
+}
+
+/* ---------- 下拉框：系统自带的箭头换成 Material 的 expand_more（JS 在 .select 里放图标） ---------- */
+
+.select {
+  position: relative;
+}
+
+.select select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: var(--sp-10);
+  cursor: pointer;
+}
+
+.select .chev {
+  position: absolute;
+  top: 50%;
+  right: var(--sp-2);
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  color: var(--md-on-surface-variant);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* ---------- 分段按钮 [M] segmented button：二选一 ---------- */
+
+.segmented {
+  display: flex;
+  border: 1px solid var(--md-outline);
+  border-radius: var(--md-shape-full);
+  overflow: hidden;
+}
+
+.segmented button {
+  --btn-bg: transparent;
+  --btn-fg: var(--md-on-surface);
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  font: var(--md-label-large);
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--md-outline);
+}
+
+.segmented button[aria-checked='true'] {
+  --btn-bg: var(--md-primary-container);
+  --btn-fg: var(--md-on-primary-container);
+}
+
+.segmented button[aria-checked='true']::before {
+  content: '✓';
+  margin-right: var(--sp-1);
+}
+
+/* ---------- 提示条 [M] banner：只在出问题时出现，一句话 + 一个按钮 ---------- */
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);
+  border-radius: var(--md-shape-sm);
+  background: var(--md-error-container);
+  color: var(--md-on-error-container);
+  font: var(--md-body-medium);
+}
+
+.banner.warn {
+  background: var(--md-warning-container);
+  color: var(--md-on-warning-container);
+}
+
+.banner .banner-icon {
+  display: inline-flex;
+}
+
+.banner .banner-icon svg {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+
+.banner .banner-text {
+  flex: 1;
+  min-width: 0;
+}

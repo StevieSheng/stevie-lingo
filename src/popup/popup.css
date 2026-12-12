@@ -1,0 +1,105 @@
+/**
+ * 弹窗的版面。照竞品（Chat Translator for WA）弹窗的结构：开关 → 两个语言 → 点击 / 自动；
+ * 组件是 Material 3（../ui/components.css），数值全部来自 ../ui/tokens.css。宽 320。
+ * 文字只留必要的：说明不写在弹窗里（2026-12-11 项目主人：字太多）。
+ */
+
+body {
+  width: 320px;
+  padding: 0 var(--sp-4) var(--sp-4);
+  background: var(--md-surface);
+}
+
+.appbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: 56px;
+}
+
+.appbar img {
+  border-radius: var(--md-shape-sm);
+}
+
+.appbar h1 {
+  flex: 1;
+  margin: 0;
+  font: var(--md-title-medium);
+}
+
+.appbar .icon-btn {
+  margin-right: calc(-1 * var(--sp-2));
+}
+
+.banner {
+  margin-bottom: var(--sp-2);
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font: var(--md-body-large);
+  cursor: pointer;
+}
+
+/* One row per language, the name on the left and the picker on the right (Chrome settings rows).
+   Side by side they were too narrow: 「自动（西班牙语）」 was cut off (2026-12-12). */
+.langs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: var(--sp-1) 0 var(--sp-4);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.field label {
+  flex: 0 0 64px;
+  color: var(--md-on-surface-variant);
+  font: var(--md-body-medium);
+}
+
+.field .select {
+  flex: 1;
+  min-width: 0;
+}
+
+.segmented {
+  margin-bottom: var(--sp-4);
+}
+
+#openWa {
+  margin-bottom: var(--sp-3);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  color: var(--md-on-surface-variant);
+  font: var(--md-body-small);
+}
+
+.status:empty {
+  display: none;
+}
+
+.status::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--md-shape-full);
+  background: var(--md-accent);
+}
+
+.status.off::before {
+  background: var(--md-outline);
+}
